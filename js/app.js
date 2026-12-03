@@ -565,6 +565,62 @@
     $$('#modal [data-stu]').forEach(r => r.onclick = () => studentModal(r.dataset.stu));
   }
 
+  /* ================================================== VIỆC TỐT & NỘI QUY */
+  function viewRules() {
+    const st = set(), k = S.month, C = cat(), SM = stuMap();
+    const good = S.meta.catalog.filter(c => c.points > 0).sort((a, b) => b.points - a.points || a.code.localeCompare(b.code));
+    const bad = S.meta.catalog.filter(c => c.points < 0).sort((a, b) => a.points - b.points || a.code.localeCompare(b.code));
+    const byGroup = list => [...new Set(list.map(c => c.group || 'Khác'))].map(g => ({ g, items: list.filter(c => (c.group || 'Khác') === g) }));
+    // vinh danh: học sinh có nhiều điểm việc tốt nhất trong tháng
+    const ms = Object.values(monthStats(k)).filter(r => r.plus > 0).sort((a, b) => b.plus - a.plus || b.nG - a.nG).slice(0, 10);
+    const used = {}; S.logs.forEach(l => { if (l.kind !== 'team' && ym(l.date) === k && logPts(l, C) > 0) used[l.code] = (used[l.code] || 0) + (+l.count || 1); });
+    const recentGood = S.logs.filter(l => l.kind !== 'team' && ym(l.date) === k && logPts(l, C) > 0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+    const list = (groups, cls) => groups.map(({ g, items }) => `
+      <tr class="sum"><td colspan="3"><b>${esc(g)}</b></td></tr>
+      ${items.map(c => `<tr><td class="muted" style="width:60px">${esc(c.code)}</td><td>${esc(c.name)}${used[c.code] ? ` <span class="muted" style="font-size:12.5px">· ${used[c.code]} lượt tháng này</span>` : ''}</td>
+        <td class="num ${cls}" style="width:90px;font-weight:800">${signed(c.points)}</td></tr>`).join('')}`).join('');
+    return `
+    <div class="page-head">
+      <div><h2>Việc tốt được cộng điểm &amp; nội quy</h2><p>Bảng điểm áp dụng cho lớp ${esc(S.meta.cls)}. Làm việc tốt để được cộng điểm hạnh kiểm và giúp tổ thi đua.</p></div>
+      <div class="toolbar">${monthSelect()}${isAdmin() ? '<button class="btn" id="edit-cat">Sửa danh mục</button>' : ''}<button class="btn" onclick="print()">In</button></div>
+    </div>
+    <div class="grid g3">
+      <div class="card kpi"><div class="lbl">Điểm mỗi tháng</div><div class="val">${st.base}</div><div class="sub">mỗi học sinh, làm mới ngày 1 hằng tháng</div></div>
+      <div class="card kpi"><div class="lbl">Cộng tối đa mỗi tháng</div><div class="val" style="color:var(--ok)">+${st.bonusCap}</div><div class="sub">điểm tháng cao nhất ${+st.base + +st.bonusCap}</div></div>
+      <div class="card kpi"><div class="lbl">Xếp loại</div><div class="val" style="font-size:17px;line-height:1.7">Tốt ≥ ${st.good} · Khá ≥ ${st.fair}<br>Đạt ≥ ${st.pass} · Chưa đạt &lt; ${st.pass}</div></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <div class="card-head"><h3 style="color:var(--ok)">🌟 Việc tốt được cộng điểm</h3><span class="muted">${good.length} mục</span></div>
+        <div class="table-wrap"><table><tbody>${list(byGroup(good), 'pos') || '<tr><td class="empty">Chưa có mục việc tốt.</td></tr>'}</tbody></table></div>
+        <p class="note mt">Việc tốt do giáo viên hoặc cán bộ lớp ghi nhận.${st.teamBonus ? ' Điểm việc tốt cũng được cộng vào điểm thi đua của tổ.' : ''}</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><h3>🏅 Gương tốt ${monthName(k).toLowerCase()}</h3></div>
+          ${ms.length ? `<div class="table-wrap"><table><thead><tr><th>#</th><th>Họ và tên</th><th>Tổ</th><th class="num">Lượt</th><th class="num">Điểm cộng</th></tr></thead><tbody>
+            ${ms.map((r, i) => `<tr class="click" data-stu="${r.s.id}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td><b>${esc(r.s.name)}</b></td><td>${teamTag(r.s.team)}</td><td class="num">${r.nG}</td><td class="num pos">+${fmt(r.plus)}</td></tr>`).join('')}
+          </tbody></table></div>` : '<p class="muted">Tháng này chưa có việc tốt nào được ghi nhận.</p>'}
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Việc tốt mới ghi nhận</h3>${canEdit() ? '<button class="btn sm primary" id="add-good">+ Ghi nhận việc tốt</button>' : ''}</div>
+          ${recentGood.length ? `<div class="table-wrap"><table><tbody>${recentGood.map(l => `<tr><td class="muted">${dm(l.date)}</td><td>${esc(SM[l.sid]?.name || '?')}</td><td>${esc(C[l.code]?.name || l.code)}${(+l.count || 1) > 1 ? ' ×' + l.count : ''}</td><td class="num pos">${signed(logPts(l, C))}</td></tr>`).join('')}</tbody></table></div>`
+            : '<p class="muted">Chưa có.</p>'}
+        </div>
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="card-head"><h3 style="color:var(--danger)">Vi phạm bị trừ điểm</h3><span class="muted">${bad.length} mục · tổ cũng bị trừ số điểm tương ứng</span></div>
+      <div class="table-wrap"><table><tbody>${list(byGroup(bad), 'neg')}</tbody></table></div>
+    </div>`;
+  }
+  function bindRules() {
+    bindMonth();
+    $$('[data-stu]').forEach(r => r.onclick = () => studentModal(r.dataset.stu));
+    const e = $('#edit-cat'); if (e) e.onclick = () => { S.setTab = 'catalog'; S._cat = null; go('settings'); };
+    const a = $('#add-good'); if (a) a.onclick = () => { S.entryType = 't'; go('entry'); };
+  }
+
   /* ================================================== HỌC KỲ */
   function viewTerms() {
     const months = schoolMonths(), hk1 = months.slice(0, 4), hk2 = months.slice(4), done = new Set(elapsedMonths());
@@ -761,7 +817,7 @@
   /* ================================================== KHUNG */
   const VIEWS = {
     dashboard: [viewDashboard, bindDashboard], entry: [viewEntry, bindEntry], students: [viewStudents, bindStudents],
-    teams: [viewTeams, bindTeams], terms: [viewTerms, bindTerms], settings: [viewSettings, bindSettings]
+    teams: [viewTeams, bindTeams], terms: [viewTerms, bindTerms], rules: [viewRules, bindRules], settings: [viewSettings, bindSettings]
   };
   function go(v) { S.view = v; S.f = { team: '', q: '', type: '' }; render(); window.scrollTo(0, 0); }
   function render() {
