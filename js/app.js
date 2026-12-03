@@ -804,7 +804,7 @@
     $('#login-view').classList.remove('hidden');
     $('#login-error').textContent = msg || '';
     $('#login-hint').innerHTML = Store.mode === 'local'
-      ? '<b>Chế độ thử</b> (chưa kết nối Firebase): dữ liệu chỉ lưu trên trình duyệt này.<br>Tài khoản mặc định: <b>gvcn</b> / <b>11a3@2026</b>' : '';
+      ? '<b>Chế độ thử</b> (chưa kết nối Firebase): dữ liệu chỉ lưu trên trình duyệt này.<br>Mật khẩu do giáo viên chủ nhiệm giữ.' : '';
     setTimeout(() => $('#login-user').focus(), 50);
   }
   function hideLogin() { $('#login-view').classList.add('hidden'); }

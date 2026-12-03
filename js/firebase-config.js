@@ -3,7 +3,7 @@
 //  Xem hướng dẫn từng bước trong README.md.
 //
 //  - Để trống (null) => trang chạy ở CHẾ ĐỘ THỬ: dữ liệu chỉ lưu trên
-//    trình duyệt của máy đang dùng, tài khoản mặc định: gvcn / 11a3@2026
+//    trình duyệt của máy đang dùng, chỉ GVCN có mật khẩu
 //  - Dán cấu hình Firebase vào => CHẾ ĐỘ CHÍNH THỨC: đăng nhập thật,
 //    dữ liệu lưu trên mạng, mọi máy thấy cùng một dữ liệu.
 // ===================================================================

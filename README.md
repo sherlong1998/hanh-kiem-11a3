@@ -28,7 +28,7 @@ Mọi con số (điểm nền, điểm tổ, mốc xếp loại, mức trừ t�
 |---|---|---|
 | Khi nào | `js/firebase-config.js` để `null` | đã dán cấu hình Firebase |
 | Dữ liệu | chỉ lưu trên trình duyệt đang dùng | lưu trên mạng, mọi máy thấy giống nhau |
-| Tài khoản | mặc định `gvcn` / `11a3@2026` | GVCN tạo trong trang Cài đặt |
+| Tài khoản | `gvcn`, mật khẩu do GVCN giữ (không ghi trong mã) | GVCN tạo trong trang Cài đặt |
 
 Chế độ thử chỉ để xem trước. Khi dùng thật cho cả lớp, phải bật Firebase (bước 2 bên dưới),
 vì ở chế độ thử ai mở trang cũng đọc được mã nguồn và dữ liệu nằm riêng trên từng máy.

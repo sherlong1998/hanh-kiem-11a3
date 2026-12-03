@@ -54,10 +54,13 @@
       if (!localStorage.getItem(K_DATA)) this._reset();
       const d0 = this._data(), up = rosterUpdate(d0.meta);
       if (up) { Object.assign(d0.meta, up); localStorage.setItem(K_DATA, JSON.stringify(d0)); }
-      if (!localStorage.getItem(K_USERS)) {
-        const users = { gvcn: { name: 'GVCN Lê Tiến Long', role: 'admin', hash: await sha256('gvcn:11a3@2026') } };
-        localStorage.setItem(K_USERS, JSON.stringify(users));
-      }
+      // Tài khoản GVCN của chế độ thử. Chỉ lưu mã băm, mật khẩu không nằm trong mã nguồn.
+      const GVCN_HASH = 'd4235ee4758242ba72eb03fd7da5b6984e88db6b6c1c9acecd678051973ea420';
+      const OLD_HASH = 'ca2e9e520d1dfe9220e9b992b2a2d41a11ac7a0fd88ab09e3175ff0a594914a5'; // mật khẩu cũ đã công khai, bị thay
+      let users0 = JSON.parse(localStorage.getItem(K_USERS) || 'null');
+      if (!users0) users0 = { gvcn: { name: 'GVCN Lê Tiến Long', role: 'admin', hash: GVCN_HASH } };
+      Object.values(users0).forEach(u => { if (u.hash === OLD_HASH) { u.hash = GVCN_HASH; localStorage.removeItem(K_SESSION); } });
+      localStorage.setItem(K_USERS, JSON.stringify(users0));
       const sess = JSON.parse(sessionStorage.getItem(K_SESSION) || localStorage.getItem(K_SESSION) || 'null');
       const users = this._users();
       if (sess && users[sess]) this.user = { id: sess, name: users[sess].name, role: users[sess].role };
