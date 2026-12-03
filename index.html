@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hạnh kiểm lớp 11A3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234338ca'/><text x='32' y='42' font-size='26' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>A3</text></svg>">
+</head>
+<body>
+
+<!-- ĐĂNG NHẬP -->
+<section id="login-view" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="login-badge">11A3</div>
+    <h1>Sổ hạnh kiểm lớp 11A3</h1>
+    <button class="modal-x" id="login-close" type="button" aria-label="Đóng">×</button>
+    <p class="muted">Mọi người đều xem được. Chỉ tài khoản do giáo viên chủ nhiệm cấp mới ghi nhận và chỉnh sửa được.</p>
+    <form id="login-form" autocomplete="on">
+      <label>Tên đăng nhập hoặc email
+        <input id="login-user" name="username" required autocomplete="username" placeholder="vd: gvcn">
+      </label>
+      <label>Mật khẩu
+        <input id="login-pass" name="password" type="password" required autocomplete="current-password">
+      </label>
+      <button class="btn primary block" type="submit">Đăng nhập</button>
+      <p id="login-error" class="error"></p>
+    </form>
+    <p id="login-hint" class="hint"></p>
+  </div>
+</section>
+
+<!-- ỨNG DỤNG -->
+<div id="app-view" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">A3</span>
+      <div>
+        <strong>Hạnh kiểm 11A3</strong>
+        <small id="brand-sub"></small>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="mode-badge" class="mode-badge"></span>
+      <span id="user-name" class="user-name"></span>
+      <button class="btn primary sm" id="login-btn">Đăng nhập để chỉnh sửa</button>
+      <button class="btn ghost sm hidden" id="logout-btn">Đăng xuất</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-view="dashboard" class="active">Tổng quan</button>
+    <button data-view="entry" data-need="editor">Ghi nhận</button>
+    <button data-view="students">Học sinh</button>
+    <button data-view="teams">Thi đua tổ</button>
+    <button data-view="terms">Học kỳ</button>
+    <button data-view="settings" data-need="admin">Cài đặt</button>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Đóng">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="loading" class="loading">Đang tải…</div>
+
+<script src="js/firebase-config.js?v=6"></script>
+<script src="js/seed.js?v=6"></script>
+<script src="js/store.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+rules_version = '2';
+// Luật bảo mật Firestore cho Sổ hạnh kiểm 11A3.
+//  - Ai có link cũng XEM được điểm, xếp loại, thi đua tổ (không cần đăng nhập).
+//  - Chỉ tài khoản được GVCN cấp quyền mới GHI / SỬA / XÓA.
+//  - Danh sách tài khoản (hk/acl) chỉ người đã được cấp quyền mới đọc được.
+// THAY email bên dưới bằng email GVCN (trùng với ADMIN_EMAIL trong js/firebase-config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.token.email == 'EMAIL_GVCN@gmail.com';
+    }
+    function role() {
+      return request.auth == null ? ''
+        : isOwner() ? 'admin'
+        : get(/databases/$(database)/documents/hk/acl).data.roles.get(request.auth.token.email, '');
+    }
+
+    // Cài đặt, danh sách lớp, danh mục lỗi: ai cũng xem, chỉ GVCN sửa
+    match /hk/meta {
+      allow read: if true;
+      allow create: if isOwner();
+      allow update: if role() == 'admin';
+    }
+    // Danh sách tài khoản và quyền
+    match /hk/acl {
+      allow read: if role() != '';
+      allow create: if isOwner();
+      allow update: if role() == 'admin';
+    }
+    // Nhật ký vi phạm / việc tốt / điểm tổ: ai cũng xem, người có quyền nhập liệu mới ghi
+    match /hk_logs/{id} {
+      allow read: if true;
+      allow create, update, delete: if role() == 'admin' || role() == 'editor';
+    }
+  }
+}
